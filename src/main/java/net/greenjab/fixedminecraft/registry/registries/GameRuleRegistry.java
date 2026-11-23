@@ -23,6 +23,7 @@ public class GameRuleRegistry {
     public static final GameRuleCategory JABSFIXEDMOBSANDBLOCKS = GameRuleCategory.register(FixedMinecraft.id("aad_jabsfixedmobsandblocks"));
     public static final GameRuleCategory JABSFIXEDWORLDANDUI = GameRuleCategory.register(FixedMinecraft.id("aae_jabsfixedworldandui"));
 
+    public static GameRule<Boolean> BETTER_ANVIL_AND_ETABLE;
     public static GameRule<Boolean> ANVIL_BREAKS;
     public static GameRule<Integer> ENCHANT_CAPACITY_PERCENTAGE;
     public static GameRule<Integer> SUPER_ENCHANT_CHANCE;
@@ -37,7 +38,7 @@ public class GameRuleRegistry {
 
     public static GameRule<Integer> TRAIN_MAX_LENGTH;
     public static GameRule<Boolean> TRAIN_CHUNK_LOADING;
-    public static GameRule<Boolean> ELYTRA_DRAG;
+    public static GameRule<Integer> ELYTRA_DRAG;
     public static GameRule<Integer> ELYTRA_FLY_IN_RAIN;
     public static GameRule<Integer> ELYTRA_FIREWORK_NERF;
     public static GameRule<Integer> ELYTRA_DEPLOYMENT_TICKS;
@@ -84,6 +85,7 @@ public class GameRuleRegistry {
 
     public static void registerGameRules() {
         System.out.println("register GameRules");
+        BETTER_ANVIL_AND_ETABLE = registerBoolean("better_anvil_and_etable", JABSFIXEDENCHANTING, true);
         ANVIL_BREAKS = registerBoolean("anvil_breaks", JABSFIXEDENCHANTING, true);
         ENCHANT_CAPACITY_PERCENTAGE = registerInteger("enchant_capacity_percentage", JABSFIXEDENCHANTING, 54, 1, 100);
         SUPER_ENCHANT_CHANCE = registerInteger("super_enchant_chance", JABSFIXEDENCHANTING, 5, 0, 100);
@@ -98,8 +100,8 @@ public class GameRuleRegistry {
 
         TRAIN_MAX_LENGTH = registerInteger("train_max_length", JABSFIXEDTRANSPORT, 100, 1, 100);
         TRAIN_CHUNK_LOADING = registerBoolean("train_chunk_loading", JABSFIXEDTRANSPORT, true);
-        ELYTRA_DRAG = registerBoolean("elytra_drag", JABSFIXEDTRANSPORT, false);
-        ELYTRA_FLY_IN_RAIN = registerInteger("elytra_fly_in_rain", JABSFIXEDTRANSPORT, 0, 0, 2);
+        ELYTRA_DRAG = registerInteger("elytra_drag", JABSFIXEDTRANSPORT, 100, 0, 100);
+        ELYTRA_FLY_IN_RAIN = registerInteger("elytra_fly_in_rain", JABSFIXEDTRANSPORT, 1, 0, 2);
         ELYTRA_FIREWORK_NERF = registerInteger("elytra_firework_nerf", JABSFIXEDTRANSPORT, 1, 0, 2);
         ELYTRA_DEPLOYMENT_TICKS = registerInteger("elytra_deployment_ticks", JABSFIXEDTRANSPORT, 15, 0, Integer.MAX_VALUE);
         ELYTRA_HIT_CANCEL_TICKS = registerInteger("elytra_hit_cancel_ticks", JABSFIXEDTRANSPORT, 40, 0, Integer.MAX_VALUE);

@@ -6,6 +6,7 @@ vineflower = "1.11.1"
 fabric-loader = "0.19.2"
 fabric-api = "0.146.1+26.1.2"
 mixson = "2.2.0"
+sodium = "0.9.2+mc26.3"
 
 [plugins]
 fabric-loom = { id = "net.fabricmc.fabric-loom", version.ref = "loom" }
@@ -17,4 +18,5 @@ vineflower = { group = "org.vineflower", name = "vineflower", version.ref = "vin
 fabric-loader = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabric-loader" }
 fabric-api = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.ref = "fabric-api" }
 mixson = { group = "maven.modrinth", name = "mixson", version.ref = "mixson" }
+sodium = { group = "net.caffeinemc", name = "sodium-fabric-api" , version.ref = "sodium"}
 

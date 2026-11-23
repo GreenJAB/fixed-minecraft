@@ -2,9 +2,11 @@ package net.greenjab.fixedminecraft.registry.block;
 
 import net.greenjab.fixedminecraft.registry.other.NewAnvilMenu;
 import net.greenjab.fixedminecraft.registry.registries.BlockRegistry;
+import net.greenjab.fixedminecraft.registry.registries.GameRuleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -12,6 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -64,9 +67,11 @@ public class NetheriteAnvilBlock extends AnvilBlock {
     @Nullable
     @Override
     protected MenuProvider getMenuProvider(final @NonNull BlockState state, final @NonNull Level level, final @NonNull BlockPos pos) {
-        return new SimpleMenuProvider(
+        if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRuleRegistry.BETTER_ANVIL_AND_ETABLE)) return new SimpleMenuProvider(
                  (containerId, inventory, _) -> new NewAnvilMenu(containerId, inventory, ContainerLevelAccess.create(level, pos), true),
-                Component.translatable("container.netherite_anvil")
-        );
+                Component.translatable("container.netherite_anvil"));
+        else return new SimpleMenuProvider(
+                (containerId, inventory, _) -> new AnvilMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
+                Component.translatable("container.repair"));
     }
 }

@@ -29,7 +29,6 @@ public class ItemGroupRegistry {
                 entries.accept(ItemRegistry.WAXED_OXIDIZED_COPPER_RAIL);
 
                 entries.accept(ItemRegistry.SPEAR);
-                entries.accept(ItemRegistry.BROKEN_TOTEM);
                 entries.accept(ItemRegistry.ECHO_TOTEM);
                 entries.accept(ItemRegistry.ECHO_FRUIT);
                 entries.accept(ItemRegistry.ILLUSIONER_SPAWN_EGG);
