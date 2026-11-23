@@ -73,11 +73,12 @@ public class MapBookScreen extends Screen {
         return false;
     }
 
-    @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
+    @Override public boolean mouseClicked(@NonNull MouseButtonEvent click, boolean doubleClick) {
         assert minecraft.level != null;
         assert minecraft.player != null;
         assert Minecraft.getInstance().getConnection() != null;
-        if (click.button() == 0 && minecraft.hasShiftDown()) {
+        if (!minecraft.hasShiftDown()) return super.mouseClicked(click, doubleClick);
+        if (click.button() == 0) {
             int id = getMapBookId(item);
             if (id != -1) {
                 MapBookPlayer marker = MapBookStateManager.INSTANCE.getClientMapBookState(getMapBookId(item)).marker;

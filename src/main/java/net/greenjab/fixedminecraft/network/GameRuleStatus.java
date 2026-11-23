@@ -16,10 +16,10 @@ public class GameRuleStatus {
     public boolean tomes_increase_level;
     public boolean one_to_one_lapis_cost;
     public boolean global_locator_bar;
-    public boolean elytra_drag;
-    public int elytra_fly_in_rain;
+    public int elytra_drag;
+    public int elytra_fly_in_rain = 1;
     public int elytra_firework_nerf;
-    public int elytra_deployment_ticks;
+    public int elytra_deployment_ticks = 15;
     public int elytra_hit_cancel_ticks;
     public boolean use_stamina;
     public boolean use_totem;
@@ -64,7 +64,7 @@ public class GameRuleStatus {
         buf.writeBoolean(tomes_increase_level);
         buf.writeBoolean(one_to_one_lapis_cost);
         buf.writeBoolean(global_locator_bar);
-        buf.writeBoolean(elytra_drag);
+        buf.writeInt(elytra_drag);
         buf.writeInt(elytra_fly_in_rain);
         buf.writeInt(elytra_firework_nerf);
         buf.writeInt(elytra_deployment_ticks);
@@ -88,7 +88,7 @@ public class GameRuleStatus {
         p.tomes_increase_level = buf.readBoolean();
         p.one_to_one_lapis_cost = buf.readBoolean();
         p.global_locator_bar = buf.readBoolean();
-        p.elytra_drag = buf.readBoolean();
+        p.elytra_drag = buf.readInt();
         p.elytra_fly_in_rain = buf.readInt();
         p.elytra_firework_nerf = buf.readInt();
         p.elytra_deployment_ticks = buf.readInt();
