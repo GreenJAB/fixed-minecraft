@@ -1,12 +1,11 @@
 {
     "type": "minecraft:crafting_shaped",
     "pattern": [
-        "I I",
+        "C C",
         "C C"
     ],
     "key": {
-        "C": "minecraft:iron_chain",
-        "I": "minecraft:iron_nugget"
+        "C": "minecraft:iron_chain"
     },
     "result": {
         "id": "minecraft:chainmail_boots"

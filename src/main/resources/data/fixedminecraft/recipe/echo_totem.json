@@ -1,5 +1,5 @@
 {
-    "type": "minecraft:crafting_shaped",
+    "type": "fixedminecraft:echo_totem_recipe",
     "category": "misc",
     "pattern": [
         " E ",

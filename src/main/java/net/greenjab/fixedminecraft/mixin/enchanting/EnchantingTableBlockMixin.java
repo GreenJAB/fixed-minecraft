@@ -2,9 +2,11 @@ package net.greenjab.fixedminecraft.mixin.enchanting;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.greenjab.fixedminecraft.registry.other.NewEnchantmentMenu;
+import net.greenjab.fixedminecraft.registry.registries.GameRuleRegistry;
 import net.greenjab.fixedminecraft.registry.registries.ParticleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.MenuProvider;
@@ -31,7 +33,7 @@ public abstract class EnchantingTableBlockMixin {
     private void newEnchantingMenu(BlockState state, Level level, BlockPos pos, CallbackInfoReturnable<MenuProvider> cir) {
         if (level.getBlockEntity(pos) instanceof EnchantingTableBlockEntity enchantingTable) {
             Component title = enchantingTable.getDisplayName();
-            cir.setReturnValue(new SimpleMenuProvider(
+            if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRuleRegistry.BETTER_ANVIL_AND_ETABLE)) cir.setReturnValue(new SimpleMenuProvider(
                     (containerId, inventory, _) -> new NewEnchantmentMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
                     title));
         } else cir.setReturnValue( null);

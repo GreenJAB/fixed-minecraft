@@ -2,9 +2,11 @@ package net.greenjab.fixedminecraft.mixin.enchanting;
 
 import net.greenjab.fixedminecraft.registry.other.NewAnvilMenu;
 import net.greenjab.fixedminecraft.registry.registries.BlockRegistry;
+import net.greenjab.fixedminecraft.registry.registries.GameRuleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -85,7 +87,7 @@ public abstract class AnvilBlockMixin {
 
     @Inject(method = "getMenuProvider", at = @At(value = "HEAD"), cancellable = true)
     private void newAnvilMenu(BlockState state, Level level, BlockPos pos, CallbackInfoReturnable<MenuProvider> cir) {
-        cir.setReturnValue( new SimpleMenuProvider(
+        if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRuleRegistry.BETTER_ANVIL_AND_ETABLE)) cir.setReturnValue( new SimpleMenuProvider(
                 (containerId, inventory, _) -> new NewAnvilMenu(containerId, inventory, ContainerLevelAccess.create(level, pos), false),
                 Component.translatable("container.anvil")
         ));

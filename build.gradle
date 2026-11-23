@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.yamlang)
 }
 
-version = "26.3-v3"
+version = "26.3-v4"
 group = "net.green_jab.fixedminecraft"
 
 base {
@@ -39,10 +39,11 @@ repositories {
         }
     }
     maven {
-        url "https://maven.solo-studios.ca/releases/"
+        url "https://maven.fabricmc.net/"
     }
     maven {
-        url "https://maven.fabricmc.net/"
+        name "CaffeineMC"
+        url "https://maven.caffeinemc.net/releases"
     }
     mavenCentral()
 }
@@ -55,6 +56,8 @@ dependencies {
 
     implementation (libs.mixson)
     include (libs.mixson)
+
+    compileOnly(libs.sodium)
 }
 
 fabricApi {

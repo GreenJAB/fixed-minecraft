@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.timeline.Timelines;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -143,12 +144,14 @@ public abstract class HudMixin {
         boolean clock = player.getMainHandItem().is(Items.CLOCK);
         boolean compass = player.getMainHandItem().is(Items.COMPASS);
         boolean daylight = player.getMainHandItem().is(Items.DAYLIGHT_DETECTOR);
-        if (!clock && !compass && !daylight) {
+        boolean speed = player.getMainHandItem().is(Items.RECOVERY_COMPASS);
+        if (!clock && !compass && !daylight && !speed) {
             clock = player.getOffhandItem().is(Items.CLOCK);
             compass = player.getOffhandItem().is(Items.COMPASS);
             daylight = player.getOffhandItem().is(Items.DAYLIGHT_DETECTOR);
+            speed = player.getOffhandItem().is(Items.RECOVERY_COMPASS);
         }
-        if (clock||compass||daylight) {
+        if (clock||compass||daylight||speed) {
             String string;
             if (clock) {
                 if (player.isShiftKeyDown()) {
@@ -173,8 +176,11 @@ public abstract class HudMixin {
                 if (player.isShiftKeyDown()) {
                     string = String.format(Locale.ROOT, "%.1f / %.1f", Mth.wrapDegrees(player.getYRot()), Mth.wrapDegrees(player.getXRot()));
                 } else string = getDirection(player.getYRot()) + " | " + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();
-            } else {
+            } else if (daylight) {
                 string = Component.translatable("world.light", client.level.getBrightness(LightLayer.SKY, player.blockPosition()), client.level.getBrightness(LightLayer.BLOCK, player.blockPosition())).getString();
+            } else {
+                Vec3 d = player.oldPosition().subtract(player.position()).scale(20);
+                string = String.format(Locale.ROOT, "%.1f / %.1f", d.horizontalDistance(), d.y());
             }
 
             int top = graphics.guiHeight() - 39 - 10;
