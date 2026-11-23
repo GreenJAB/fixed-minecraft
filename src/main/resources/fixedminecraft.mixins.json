@@ -228,7 +228,6 @@
         "transport.LivingEntityMixin",
         "transport.LlamaFollowCaravanGoalMixin",
         "transport.LootPoolMixin",
-        "transport.PotentSulfurBlockEntityMixin",
         "transport.TridentItemMixin",
         "util.MinecraftServerMixin",
         "util.StringDecomposerMixin",

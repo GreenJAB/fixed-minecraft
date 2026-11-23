@@ -64,13 +64,12 @@ public abstract class BlocksMixin {
         return register("amethyst_block", NewAmethystBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.AMETHYST).requiresCorrectToolForDrops());}
 
     @ModifyArg(method="<clinit>", at = @At( value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;strength(FF)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;", ordinal = 0), slice = @Slice( from =
-    @At(value = "FIELD", target = "Lnet/minecraft/references/BlockItemIds;DEEPSLATE:Lnet/minecraft/references/BlockItemId;", opcode = Opcodes.GETSTATIC), to =
+    @At(value = "CONSTANT", args = "stringValue=deepslate"), to =
     @At(value = "FIELD",target = "Lnet/minecraft/world/level/block/Blocks;DEEPSLATE:Lnet/minecraft/world/level/block/Block;", opcode = Opcodes.PUTSTATIC)), index = 0)
     private static float fasterDeepslateMineBlock(float destroyTime) {return 2.28f;}
-	
+
     @WrapOperation(method="<clinit>", at = @At( value = "INVOKE", target = "Lnet/minecraft/world/level/block/Blocks;register(Ljava/lang/String;Ljava/util/function/Function;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)Lnet/minecraft/world/level/block/Block;", ordinal = 0), slice = @Slice( from =
     @At(value = "CONSTANT", args = "stringValue=torchflower"), to =
-
     @At(value = "FIELD",target = "Lnet/minecraft/world/level/block/Blocks;TORCHFLOWER:Lnet/minecraft/world/level/block/Block;", opcode = Opcodes.PUTSTATIC)))
     private static Block newTorchFlower(String id, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties, Operation<Block> original) {
         return register("torchflower", new_properties -> new NewTorchFlowerBlock(MobEffects.NIGHT_VISION, 5.0F, new_properties),
