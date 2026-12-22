@@ -12,6 +12,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,6 +47,7 @@ public abstract class ArmorStandMixin extends LivingEntity {
                     ItemStack tempItem = AS.getItemBySlot(slot);
                     AS.setItemSlot(slot, player.getItemBySlot(slot));
                     player.setItemSlot(slot, tempItem);
+                    player.swing(hand, true);
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 }
             }
@@ -53,6 +55,7 @@ public abstract class ArmorStandMixin extends LivingEntity {
             if (!this.showArms()) {
                 this.setShowArms(true);
                 if (!player.isCreative()) itemStack.shrink(1);
+                player.swing(hand, true);
                 cir.setReturnValue(InteractionResult.SUCCESS);
             }
         } else if (itemStack.is(Items.SHEARS)) {
@@ -68,6 +71,7 @@ public abstract class ArmorStandMixin extends LivingEntity {
                 }
                 this.setItemSlot(EquipmentSlot.MAINHAND, Items.AIR.getDefaultInstance());
                 this.setItemSlot(EquipmentSlot.OFFHAND, Items.AIR.getDefaultInstance());
+                player.swing(hand, true);
                 cir.setReturnValue(InteractionResult.SUCCESS);
             }
         }

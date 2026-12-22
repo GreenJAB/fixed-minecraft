@@ -1,0 +1,8 @@
+{
+    "block.amethyst_block.note": {
+        "sounds": [
+            "fixedminecraft:block/amethyst_block/note"
+        ],
+        "subtitle": "subtitles.block.amethyst_block.resonate"
+    }
+}

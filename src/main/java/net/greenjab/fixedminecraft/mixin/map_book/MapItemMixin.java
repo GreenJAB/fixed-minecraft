@@ -104,6 +104,7 @@ public abstract class MapItemMixin {
             if (biome.is(Biomes.LUKEWARM_OCEAN) || biome.is(Biomes.DEEP_LUKEWARM_OCEAN) || biome.is(Biomes.CHERRY_GROVE)) return MapColor.LAPIS;
             if (biome.is(Biomes.FROZEN_OCEAN) || biome.is(Biomes.DEEP_FROZEN_OCEAN)) return MapColor.COLOR_BLUE;
             if (biome.is(BiomeTags.HAS_SWAMP_HUT) || biome.is(Biomes.MANGROVE_SWAMP)) return MapColor.TERRACOTTA_CYAN;
+            if (biome.is(Biomes.SULFUR_CAVES)) return MapColor.WARPED_WART_BLOCK;
         }
 
         return original.call(instance, blockGetter, pos);

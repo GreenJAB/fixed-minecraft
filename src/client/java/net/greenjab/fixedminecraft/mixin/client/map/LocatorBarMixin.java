@@ -3,7 +3,9 @@ package net.greenjab.fixedminecraft.mixin.client.map;
 import com.mojang.blaze3d.platform.Window;
 import net.greenjab.fixedminecraft.FixedMinecraft;
 import net.greenjab.fixedminecraft.FixedMinecraftClient;
-import net.greenjab.fixedminecraft.screens.MapBookScreen;
+import net.greenjab.fixedminecraft.registry.item.map_book.MapBookContents;
+import net.greenjab.fixedminecraft.registry.registries.ItemRegistry;
+import net.greenjab.fixedminecraft.map_book.MapBookScreen;
 import net.greenjab.fixedminecraft.network.MapBookPlayer;
 import net.greenjab.fixedminecraft.registry.item.map_book.MapBookItem;
 import net.greenjab.fixedminecraft.registry.item.map_book.MapBookState;
@@ -16,7 +18,6 @@ import net.minecraft.client.gui.contextualbar.LocatorBar;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.WaypointStyle;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -229,10 +230,7 @@ public abstract class LocatorBarMixin {
             }
         }
 
-        int id = -1;
-        if (stack.has(DataComponents.MAP_ID)) {
-            id = stack.get(DataComponents.MAP_ID).id();
-        }
+        int id = stack.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY).id;
         Player thisPlayer = minecraft.player;
         MapBookState mps = MapBookStateManager.INSTANCE.getClientMapBookState(id);
         if (mps != null ) {
@@ -378,7 +376,7 @@ public abstract class LocatorBarMixin {
 
     @Unique
     private static int getMapBookId(ItemStack stack) {
-        MapId mapIdComponent = stack.getOrDefault(DataComponents.MAP_ID, new MapId(-1));
-        return mapIdComponent.id();
+        MapBookContents mapIdComponent = stack.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY);
+        return mapIdComponent.id;
     }
 }

@@ -24,7 +24,7 @@ public abstract class MonsterMixin {
         }
         if (type == EntityTypes.CAVE_SPIDER) {
             if (spawnReason==EntitySpawnReason.NATURAL) {
-                cir.setReturnValue(level.getBrightness(LightLayer.SKY, pos) == 0);
+                cir.setReturnValue(cir.getReturnValue() && level.getBrightness(LightLayer.SKY, pos) == 0);
             }
             cir.setReturnValue(cir.getReturnValue());
         }

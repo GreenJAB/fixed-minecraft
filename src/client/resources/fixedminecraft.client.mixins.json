@@ -6,10 +6,6 @@
         "defaultRequire": 1
     },
     "mixins": [
-        "DebugScreenOverlayMixin",
-        "glint.TridentSpecialRendererMixin"
-    ],
-    "client": [
         "AbstractContainerScreenMixin",
         "AbstractMinecartRendererMixin",
         "AbstractMountInventoryScreenMixin",
@@ -54,6 +50,7 @@
         "glint.ItemFeatureRendererMixin",
         "glint.ItemModelMixin",
         "glint.ItemModelResolverMixin",
+        "glint.TridentSpecialRendererMixin",
         "map.CartographyTableScreenMixin",
         "map.ClientPacketListenerMixin",
         "map.HudMixin",

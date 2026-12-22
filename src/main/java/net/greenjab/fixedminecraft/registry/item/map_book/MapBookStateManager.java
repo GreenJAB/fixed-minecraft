@@ -14,6 +14,7 @@ public class MapBookStateManager {
     private final Map<Identifier, MapBookState> clientMapBooks = new HashMap<>();
 
        public MapBookState getMapBookState(MinecraftServer server, int id) {
+           if (server == null) return null;
         return server.getDataStorage().get(
                 MapBookState.createStateType(getMapBookName(id)));
     }

@@ -141,7 +141,7 @@
           "model": "minecraft:item/potions/harming2"
         }
       },
-      
+
 
       {
         "when": [
@@ -369,7 +369,7 @@
         }
       },
 
-      
+
       {
         "when": [
           {"potion": "minecraft:awkward"}
@@ -443,6 +443,15 @@
         "model": {
           "type": "minecraft:model",
           "model": "minecraft:item/potions/infested"
+        }
+      },
+      {
+        "when": [
+          {"potion": "minecraft:wind_charged"}
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/potions/wind_charged"
         }
       },
       {
