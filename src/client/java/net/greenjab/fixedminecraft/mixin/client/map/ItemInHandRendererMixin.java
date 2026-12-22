@@ -60,7 +60,7 @@ public abstract class ItemInHandRendererMixin {
         return original.call(value, min, max);
     }
 
-    @WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z"))
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z"))
     private boolean showMapBookMap(ItemStack instance, DataComponentType<MapId> dataComponentType, Operation<Boolean> original) {
         return original.call(instance, dataComponentType) || instance.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY).id != -1;
     }

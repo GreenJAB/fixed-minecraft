@@ -150,7 +150,7 @@ public class MapBookTooltipComponent implements ClientTooltipComponent {
 
     @Override
     public void extractImage(final @NonNull Font font, final int x, final int y, final int w, final int h, final @NonNull GuiGraphicsExtractor graphics) {
-        if (Minecraft.getInstance().gui.hud.getGuiTicks()%10==0) resetItems();
+        if (Minecraft.getInstance().gui.getGuiTicks()%10==0) resetItems();
         if (this.items.isEmpty()) return;
         if (this.contents.getSelectedItemIndex()!=-1) this.contents.setSelectedID(this.items.get(this.contents.getSelectedItemIndex()).getOrDefault(DataComponents.MAP_ID, new MapId(-1)).id());
         this.extractBundleWithItemsTooltip(font, x, y, w, h, graphics);

@@ -46,7 +46,7 @@ public abstract class ItemsMixin {
     @At(value = "CONSTANT", args = "stringValue=brick"), to =
     @At(value = "FIELD",target = "Lnet/minecraft/world/item/Items;BRICK:Lnet/minecraft/world/item/Item;", opcode = Opcodes.PUTSTATIC)))
     private static Item throwableBrick(String name, Operation<Item> original) {
-        return registerItem("brick", NewBrickItem::new, new Item.Properties().useCooldown(1);}
+        return registerItem("brick", NewBrickItem::new, new Item.Properties().useCooldown(1));}
 
     @WrapOperation(method="<clinit>", at = @At( value = "INVOKE", target = "Lnet/minecraft/world/item/Items;registerItem(Ljava/lang/String;)Lnet/minecraft/world/item/Item;", ordinal = 0 ), slice = @Slice(from =
     @At(value = "CONSTANT", args = "stringValue=nether_brick"), to =
