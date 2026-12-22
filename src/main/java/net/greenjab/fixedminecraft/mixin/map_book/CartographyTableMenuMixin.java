@@ -8,6 +8,7 @@ import net.greenjab.fixedminecraft.registry.item.map_book.MapBookState;
 import net.greenjab.fixedminecraft.registry.item.map_book.MapBookStateManager;
 import net.greenjab.fixedminecraft.registry.registries.ItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +40,18 @@ import java.util.function.BiConsumer;
 public abstract class CartographyTableMenuMixin {
 
     @Shadow @Final private ResultContainer resultContainer;
+
+    @ModifyArg(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
+               at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/CartographyTableMenu;addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;", ordinal = 0), index = 0)
+    private Slot mapbookInFirstSlot(Slot par1){
+        CartographyTableMenu CTSH = (CartographyTableMenu)(Object)this;
+        return new Slot(CTSH.container, 0, 15, 15) {
+            @Override
+            public boolean mayPlace(@NonNull ItemStack stack) {
+                return stack.has(DataComponents.MAP_ID) || stack.has(ItemRegistry.MAP_BOOK_ID);
+            }
+        };
+    }
 
     @ModifyArg(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
                at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/CartographyTableMenu;addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;", ordinal = 1), index = 0)
@@ -137,6 +150,10 @@ public abstract class CartographyTableMenuMixin {
     @WrapOperation(method = "quickMoveStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z", ordinal = 0))
     private boolean bookQuickMove(ItemStack instance, Object o, Operation<Boolean> original){
         return original.call(instance, Items.PAPER) || original.call(instance, Items.BOOK);
+    }
+    @WrapOperation(method = "quickMoveStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z", ordinal = 0))
+    private boolean mapbookQuickMove(ItemStack instance, DataComponentType<MapId> dataComponentType, Operation<Boolean> original){
+        return original.call(instance, dataComponentType) || original.call(instance, ItemRegistry.MAP_BOOK_ID);
     }
 
     @WrapOperation(method = "quickMoveStack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;getItem()Lnet/minecraft/world/item/ItemStack;"))

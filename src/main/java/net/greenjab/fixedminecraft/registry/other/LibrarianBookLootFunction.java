@@ -124,7 +124,7 @@ public class LibrarianBookLootFunction extends LootItemConditionalFunction {
         HashMap<Holder<Enchantment>, Float> possibleEnchantCount = new HashMap<>();
         compatibleEnchantments.forEach(enchant -> possibleEnchantCount.put(enchant, 0.1f));
         List<Villager> list = context.getLevel().getEntitiesOfClass(Villager.class, AABB.unitCubeFromLowerCorner(
-                context.getOptionalParameter(LootContextParams.ORIGIN)).inflate(32), EntitySelector.LIVING_ENTITY_STILL_ALIVE);
+                context.getOptionalParameter(LootContextParams.ORIGIN)).inflate(128), EntitySelector.LIVING_ENTITY_STILL_ALIVE);
         for (Villager villager2 : list) {
             if (villager2.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)) {
                 ItemStack eBook = getBook(villager2);

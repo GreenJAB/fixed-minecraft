@@ -9,6 +9,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.greenjab.fixedminecraft.FixedMinecraft;
 import net.greenjab.fixedminecraft.FixedMinecraftClient;
+import net.greenjab.fixedminecraft.registry.registries.ItemRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -35,7 +37,9 @@ public abstract class GuiMixin {
          assert client.player != null;
          LocalPlayer player = client.player;
          if (player.getMainHandItem().getComponents().has(DataComponents.MAP_ID) ||
-             player.getOffhandItem().getComponents().has(DataComponents.MAP_ID)) return true;
+             player.getOffhandItem().getComponents().has(DataComponents.MAP_ID) ||
+			 player.getMainHandItem().getComponents().has(ItemRegistry.MAP_BOOK_ID) ||
+             player.getOffhandItem().getComponents().has(ItemRegistry.MAP_BOOK_ID)) return true;
          if (FixedMinecraft.gameRules.global_locator_bar) return original;
 
          AtomicBoolean hasWaypoint = new AtomicBoolean(false);

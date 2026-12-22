@@ -3,10 +3,19 @@ package net.greenjab.fixedminecraft.mixin.redstone;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.greenjab.fixedminecraft.registry.block.NewAmethystBlock;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import java.util.List;
@@ -18,9 +27,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(NoteBlock.class)
 public abstract class NoteBlockMixin extends Block {
+    @Shadow
+    public static float getPitchFromNote(int twoOctaveRangeNote) {
+        throw new UnsupportedOperationException("Implemented via mixin");
+    }
+
     public NoteBlockMixin(Properties properties) {
         super(properties);
     }
@@ -59,5 +75,21 @@ public abstract class NoteBlockMixin extends Block {
     @Override
     public int getAnalogOutputSignal(@NonNull BlockState state, Level world, @NonNull BlockPos pos, @NonNull Direction direction) {
         return state.getValue(NoteBlock.NOTE);
+    }
+
+    @Inject(method = "playNote", at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;blockEvent(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;II)V"
+    ), cancellable = true)
+    private void noteBlockAmethystResonate(Entity source, BlockState state, Level level, BlockPos pos, CallbackInfo ci) {
+        if (level.getBlockState(pos.below()).is(Blocks.AMETHYST_BLOCK)) {
+            int frequency = Math.clamp(state.getValue(NoteBlock.NOTE), 1, 15);
+            level.gameEvent(VibrationSystem.getResonanceEventByFrequency(frequency), pos, GameEvent.Context.of(null, state));
+            level.playSeededSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, NewAmethystBlock.AMETHYST_BLOCK_NOTE, SoundSource.RECORDS, 3.0F, getPitchFromNote(state.getValue(NoteBlock.NOTE)), level.getRandom().nextLong());
+            if (!level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN))
+                ((ServerLevel) level).sendParticles(ParticleTypes.NOTE,
+                        pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 1, 0.0, 0.0, state.getValue(NoteBlock.NOTE) / 24.0);
+            ci.cancel();
+        }
     }
 }

@@ -17,6 +17,7 @@ public class SyncHandler
         MapBookSyncPayload.register();
         MapPositionPayload.register();
         MapPositionRequestPayload.register();
+        MapBookAddRemoveMapPayload.register();
         TrainPayload.register();
         VillagerNeedsPayload.register();
         GameRulePayload.register();

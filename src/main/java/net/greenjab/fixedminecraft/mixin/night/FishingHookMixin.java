@@ -165,6 +165,7 @@ public abstract class FishingHookMixin {
         if (!(entity instanceof LivingEntity || entity instanceof ItemEntity)) return;
         FishingHook FBE = (FishingHook)(Object)this;
         Level level = FBE.level();
+        if (level.isClientSide())return;
         ItemEntity fakeItem = new ItemEntity(level, FBE.getX(), entity.getY()+1, FBE.getZ(), Items.AIR.getDefaultInstance());
         if (fakeItem != null) {
             double xa = FBE.getOwner().getX() - FBE.getX();
@@ -175,8 +176,9 @@ public abstract class FishingHookMixin {
             level.addFreshEntity(fakeItem);
             fakeItem.age = 6000-13;
             fakeItem.setNeverPickUp();
-            entity.startRiding(fakeItem);
+            entity.startRiding(fakeItem, true, true);
             fakeItem.needsSync = true;
+            entity.needsSync = true;
             ci.cancel();
         }
     }

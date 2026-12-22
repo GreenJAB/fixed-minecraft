@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.LevelEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -66,7 +67,10 @@ public abstract class DragonChargePlayerPhaseMixin extends AbstractDragonPhaseIn
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
         }
-        List<Entity> entities = this.dragon.level().getEntities(this.dragon, this.dragon.getBoundingBox().inflate(ischasing?1:-1).move(0, -3, 0));
+        AABB box = this.dragon.getBoundingBox();
+        if (ischasing) box = box.inflate(1).move(0, -3, 0);
+        else box = box.inflate(-3, -1, -3);
+        List<Entity> entities = this.dragon.level().getEntities(this.dragon, box);
         for (Entity e : entities) {
             if (e instanceof LivingEntity player) {
                 double f = player.getX() - this.dragon.getX();

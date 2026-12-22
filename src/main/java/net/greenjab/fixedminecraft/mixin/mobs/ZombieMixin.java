@@ -10,8 +10,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -22,18 +24,26 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.gameevent.GameEvent;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Zombie.class)
 public abstract class ZombieMixin extends Monster {
+    @Shadow
+    protected abstract void handleAttributes(float difficultyModifier, EntitySpawnReason spawnReason);
+
     public ZombieMixin(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
     }
@@ -81,6 +91,7 @@ public abstract class ZombieMixin extends Monster {
         if (this.level().getDifficulty() == Difficulty.HARD) diff = 0.1f;
         if (this.level().getDifficulty() == Difficulty.NORMAL) diff = 0.03f;
         if (this.level().getBiome(this.blockPosition()).is(Biomes.PALE_GARDEN)) diff*=2;
+        if (this.entityTags().contains("leader")) diff=1f;
         if (random.nextFloat() < diff) {
             int i = random.nextInt(6);
             int j = random.nextInt(2);
@@ -133,5 +144,28 @@ public abstract class ZombieMixin extends Monster {
             default:
                 return Items.AIR;
         }
+    }
+
+    @ModifyConstant(method = "handleAttributes", constant = @Constant(doubleValue = 3.0))
+    private double lessLeaderHealth(double constant) {
+        this.entityTags().add("leader");
+        return 1.5;
+    }
+
+    @Inject(method = "finalizeSpawn", at = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/world/entity/EntitySpawnReason;CONVERSION:Lnet/minecraft/world/entity/EntitySpawnReason;",
+            opcode = Opcodes.GETSTATIC
+    ))
+    private void moveAttributes(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason,
+                            SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir, @Local float difficultyModifier) {
+        this.handleAttributes(difficultyModifier, spawnReason);
+    }
+
+    @WrapOperation(method = "finalizeSpawn", at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/monster/zombie/Zombie;handleAttributes(FLnet/minecraft/world/entity/EntitySpawnReason;)V"
+    ))
+    private void moveAttributes2(Zombie instance, float difficultyModifier, EntitySpawnReason spawnReason, Operation<Void> original) {
     }
 }

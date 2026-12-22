@@ -81,21 +81,20 @@ public abstract class EnderDragonMixin {
         return original;
     }
 
-    @ModifyConstant(method = "aiStep", constant = @Constant(doubleValue = 4.0))
-    private double smallerAttack(double constant){
-        return 2.0;
-    }
-    @ModifyArg(method = "aiStep", at = @At(
+    @WrapOperation(method = "aiStep", at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerLevel;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", ordinal = 2), index = 1)
-    private AABB smallerAttack2(AABB box){
-        return box.deflate(1);
+            target = "Lnet/minecraft/world/phys/AABB;inflate(DDD)Lnet/minecraft/world/phys/AABB;"
+    ))
+    private AABB smallerAttack(AABB instance, double xAdd, double yAdd, double zAdd, Operation<AABB> original){
+        return original.call(instance, 0.0, 1.0, 0.0);
     }
-    @ModifyArg(method = "aiStep", at = @At(
+
+    @WrapOperation(method = "aiStep", at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerLevel;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;", ordinal = 3), index = 1)
-    private AABB smallerAttack3(AABB box){
-        return box.deflate(1);
+            target = "Lnet/minecraft/world/phys/AABB;inflate(D)Lnet/minecraft/world/phys/AABB;"
+    ))
+    private AABB smallerAttack2(AABB instance, double amountToAddInAllDirections, Operation<AABB> original){
+        return original.call(instance, -1.0);
     }
 
     @Inject(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Ljava/util/List;)V", at = @At(value = "HEAD"), cancellable = true)
@@ -144,7 +143,7 @@ public abstract class EnderDragonMixin {
     }
 
     @ModifyArg(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/boss/enderdragon/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/boss/enderdragon/phases/DragonPhaseInstance;onHurt(Lnet/minecraft/world/damagesource/DamageSource;F)F"), index = 1)
-    private float ignoreExplosions(float damage, @Local(argsOnly = true) ServerLevel level, @Local(argsOnly = true) DamageSource source) {
+    private float ignoreExplosions(float damage, @Local(argsOnly = true) DamageSource source) {
         if (!FixedMinecraft.gameRules.modified_dragon) return damage;
         if(source.getEntity() instanceof EnderDragon) return 0;
         return damage/2f;

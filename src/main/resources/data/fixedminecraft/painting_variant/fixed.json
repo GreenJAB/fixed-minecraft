@@ -1,0 +1,13 @@
+{
+    "asset_id": "fixedminecraft:fixed",
+    "author": {
+        "color": "gray",
+        "translate": "author.fixedminecraft"
+    },
+    "height": 3,
+    "title": {
+        "color": "yellow",
+        "translate": "itemgroup.fixedminecraft"
+    },
+    "width": 3
+}

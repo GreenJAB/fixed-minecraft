@@ -18,8 +18,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.minecart.*;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -94,7 +97,9 @@ public class FixedFurnaceMinecartEntity extends MinecartFurnace {
 
             if (this.getDeltaMovement().horizontalDistance()>0.4) {
                 DamageSource damageSource = this.damageSources().source(EntityTypeRegistry.TRAIN, this);
-                level.getEntities(this, this.getBoundingBox(), EntitySelector.NO_CREATIVE_OR_SPECTATOR).forEach(e->e.hurt(damageSource, (float) (4 * this.getDeltaMovement().horizontalDistance())));
+                level.getEntities(this, this.getBoundingBox(), entity -> !(
+                        (entity instanceof Player player && (entity.isSpectator() || player.isCreative())) || !(entity instanceof LivingEntity)
+                )).forEach(e->e.hurt(damageSource, (float) (4 * this.getDeltaMovement().horizontalDistance())));
             }
 
         } else if (this.hasFuel() && this.random.nextInt(4) == 0) this.level().addParticle(
@@ -299,7 +304,6 @@ public class FixedFurnaceMinecartEntity extends MinecartFurnace {
             int itemFuel = this.level().fuelValues().burnDuration(itemStack);
             if (fuel + itemFuel <= 32000) {
                 fuel += itemFuel;
-                this.setHasFuel(true);
                 if (itemStack.is(Items.LAVA_BUCKET)) {
                     if (!player.hasInfiniteMaterials()) {
                         ItemStack itemStack2 = ItemUtils.createFilledResult(itemStack, player, Items.BUCKET.getDefaultInstance());
@@ -307,6 +311,10 @@ public class FixedFurnaceMinecartEntity extends MinecartFurnace {
                     }
                 } else itemStack.consume(1, player);
             }
+        }
+        if (fuel>0) {
+            BlockState rail = this.level().getBlockState(this.getCurrentBlockPosOrRailBelow());
+            if (rail.getValueOrElse(PoweredRailBlock.POWERED, true)) this.setHasFuel(true);
         }
         return InteractionResult.SUCCESS;
     }

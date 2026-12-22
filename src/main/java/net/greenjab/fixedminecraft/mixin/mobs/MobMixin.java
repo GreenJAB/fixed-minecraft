@@ -64,6 +64,7 @@ public abstract class MobMixin<T extends Mob> extends LivingEntity {
             f*=2.25f;
             this.addTag("pale");
         }
+        if (this.entityTags().contains("leader")) f*=2f;
         if (y < this.level().getSeaLevel()) f += (this.level().getSeaLevel() - y) / (128 * 10f);
         EquipmentSlot[] var6 = EquipmentSlot.values();
         for (EquipmentSlot equipmentSlot : var6) {
@@ -85,7 +86,7 @@ public abstract class MobMixin<T extends Mob> extends LivingEntity {
                             List<DyeColor> colour = List.of(DyeColor.byId(this.level().getRandom().nextInt(16)));
                             item = DyedItemColor.applyDyes(item, colour);
                         }
-                        this.setItemSlot(equipmentSlot, ArmorTrimmer.trimAtChanceIfTrimable(item, this.random, this.level().registryAccess(), pale));
+                        this.setItemSlot(equipmentSlot, ArmorTrimmer.trimAtChanceIfTrimable(item, this.random, this.level().registryAccess(), pale || this.entityTags().contains("leader")));
                     }
                 }
             }

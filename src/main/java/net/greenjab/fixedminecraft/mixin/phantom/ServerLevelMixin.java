@@ -88,7 +88,6 @@ public abstract class ServerLevelMixin {
                                     Path path = zombie.getNavigation().createPath(x, y, z, 1);
                                     if (path != null) {
                                         Vec3 v = path.getEndNode().asVec3();
-                                        System.out.println(v.distanceToSqr(player.position()));
                                         if (v.distanceToSqr(player.position()) < 2.5) {
                                             zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(zombie.blockPosition()), EntitySpawnReason.TRIGGERED, null);
                                             level.addFreshEntityWithPassengers(zombie);

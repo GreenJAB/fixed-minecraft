@@ -5,8 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +29,7 @@ public abstract class BedBlockMixin {
         if (((ServerLevel) level).getGameRules().get(GameRuleRegistry.INSOMNIA_SLEEP_REQUIREMENT)) {
             if (!player.hasEffect(MobEffectRegistry.INSOMNIA)) {
                 player.sendOverlayMessage(Component.translatable("block.minecraft.bed.awake"));
+                player.swing(InteractionHand.MAIN_HAND, true);
                 if (player instanceof ServerPlayer serverPlayerEntity) {
                     serverPlayerEntity.setRespawnPosition(
                             new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(serverPlayerEntity.level()

@@ -89,7 +89,5 @@
     "merchant.level.3": "Skilled",
     "merchant.level.4": "Expert",
     "merchant.level.5": "Master",
-    "merchant.title": "%s %s",
-    "dataPack.spear_rebalance.description": "Heavy Core Spear and Scute Nautilus Armour",
-    "dataPack.spear_rebalance.name": "1.21.11 Experiments"
+    "merchant.title": "%s %s"
 }

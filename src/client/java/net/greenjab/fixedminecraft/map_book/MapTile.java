@@ -1,6 +1,5 @@
 package net.greenjab.fixedminecraft.map_book;
 
-import net.greenjab.fixedminecraft.screens.MapBookScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
@@ -32,7 +31,6 @@ public class MapTile implements Renderable {
         Matrix3x2fStack matrix = context.pose();
 
         matrix.pushMatrix();
-        //for (int i = 0; i < 4-mapState.scale;i++)context.goUpLayer();
         matrix.translate(screen.x, screen.y);
         matrix.scale(screen.scale, screen.scale);
         matrix.translate(
@@ -40,7 +38,6 @@ public class MapTile implements Renderable {
                 (float) (mapState.centerZ - offset + screen.height / 2.0));
         matrix.scale(mapScale, mapScale);
         context.map(mapRenderState);
-        //for (int i = 0; i < 4-mapState.scale;i++)context.popLayer();
         matrix.popMatrix();
     }
 }

@@ -69,6 +69,7 @@ public class TrimMaterialsRegistry {
                         .forEach(material -> registerItemModelDamageModification(type.getName(), material)));
 
 
+        registerPaintingTransformer();
     }
 
     private static void registerItemModelTrimModification(String armorPieceType, Identifier armorMaterial) {
@@ -85,7 +86,7 @@ public class TrimMaterialsRegistry {
                     JsonObject model = root.getAsJsonObject("model");
                     if (model == null) return;
 
-                    if (!model.has("type") || !model.get("type").getAsString().equals("minecraft:select")) return;
+                    if (!model.has("type") || !model.get("type").getAsString().contains("select")) return;
 
                     JsonArray cases = model.getAsJsonArray("cases");
                     if (cases == null || cases.isEmpty()) return;
@@ -132,7 +133,7 @@ public class TrimMaterialsRegistry {
 
                         String type = object.get("type").getAsString();
 
-                        if ("paletted_permutations".equals(type) || "minecraft:paletted_permutations".equals(type)) {
+                        if (type.contains("paletted_permutations")) {
                             JsonObject permutations = object.getAsJsonObject("permutations");
                             if (permutations == null || permutations.isEmpty()) return;
 
@@ -160,7 +161,7 @@ public class TrimMaterialsRegistry {
                     JsonObject model = root.getAsJsonObject("model");
                     if (model == null) return;
 
-                    if (!model.has("type") || !model.get("type").getAsString().equals("minecraft:select")) return;
+                    if (!model.has("type") || !model.get("type").getAsString().contains("select")) return;
 
                     JsonArray cases = model.getAsJsonArray("cases");
                     if (cases == null || cases.isEmpty()) return;
@@ -173,7 +174,7 @@ public class TrimMaterialsRegistry {
                         for (Map.Entry<String, JsonElement> entry : e2.entrySet()) {
                             if (entry.getValue().isJsonObject()) {
                                 JsonObject A = entry.getValue().getAsJsonObject();
-                                if (A != null && A.has("type") || A.get("type").getAsString().equals("minecraft:model")) {
+                                if (A != null && A.has("type") || A.get("type").getAsString().contains("model")) {
                                     String B = A.get("model").getAsString();
                                     A.remove("type");
                                     A.remove("model");
@@ -197,7 +198,7 @@ public class TrimMaterialsRegistry {
 
                     JsonObject fallback = model.getAsJsonObject("fallback");
                     if (fallback != null && !fallback.isEmpty()) {
-                        if (fallback.has("type") || fallback.get("type").getAsString().equals("minecraft:model")) {
+                        if (fallback.has("type") || fallback.get("type").getAsString().contains("model")) {
                             String B = fallback.get("model").getAsString();
                             fallback.remove("type");
                             fallback.remove("model");
@@ -216,6 +217,37 @@ public class TrimMaterialsRegistry {
                             fallback.add("entries", array);
                         }
                     }
+                }
+        );
+    }
+
+    private static void registerPaintingTransformer() {
+        Mixson.registerEvent(
+                1,
+                Lifetime.PERSISTENT,
+                ErrorPolicy.LOG,
+                FixedMinecraft.id("add_painting_transformers").toString(),
+                index -> index.idEquals(new Index(Identifier.withDefaultNamespace("items/painting"))),
+                context -> {
+                    JsonObject root = context.getFile().getAsJsonObject();
+                    if (root == null || !root.has("model")) return;
+
+                    JsonObject model = root.getAsJsonObject("model");
+                    if (model == null) return;
+
+                    if (!model.has("type") || !model.get("type").getAsString().contains("select")) return;
+
+                    JsonArray cases = model.getAsJsonArray("cases");
+                    if (cases == null || cases.isEmpty()) return;
+
+                    JsonObject newCase = new JsonObject();
+
+                    JsonObject caseModel = new JsonObject();
+                    caseModel.addProperty("type", "model");
+                    caseModel.addProperty("model", FixedMinecraft.id("item/fixed_painting").toString());
+                    newCase.add("model", caseModel);
+                    newCase.addProperty("when", "fixedminecraft:fixed");
+                    cases.add(newCase);
                 }
         );
     }
