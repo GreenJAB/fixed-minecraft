@@ -3,7 +3,7 @@ package net.greenjab.fixedminecraft;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.greenjab.fixedminecraft.network.GameRulePayload;
 import net.greenjab.fixedminecraft.render.VillagerParticle;
-import net.greenjab.fixedminecraft.screens.MapBookScreen;
+import net.greenjab.fixedminecraft.map_book.MapBookScreen;
 import net.greenjab.fixedminecraft.network.MapBookOpenPayload;
 import net.greenjab.fixedminecraft.network.MapBookSyncPayload;
 import net.greenjab.fixedminecraft.network.MapPositionPayload;

@@ -34,7 +34,7 @@ public abstract class FoodDataMixin {
         if (!FixedMinecraft.gameRules.use_stamina) return;
         FoodData instance = (FoodData) (Object)this;
         instance.setFoodLevel(Mth.clamp(food + instance.getFoodLevel(), 0, 20));
-        instance.setSaturation(Mth.clamp(instance.getSaturationLevel() + saturation, 0, 20.0f));
+        instance.setSaturation(Mth.clamp(instance.getSaturationLevel() + saturation*1.5f, 0, 20.0f));
         ci.cancel();
     }
 
@@ -77,11 +77,12 @@ public abstract class FoodDataMixin {
             }
         }
 
-        if (saturationLevel == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 10, 99, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 99, true, false, true));
-            if (player.isBlocking()) player.releaseUsingItem();
+        if (saturationLevel == 0 && !(player.isCreative()||player.isSpectator())) {
+            player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 10, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 10, 0, true, false, true));
+            if (player.isBlocking() || (player.isUsingItem() && (player.getUseItem().is(Items.BOW)))) player.releaseUsingItem();
             player.getCooldowns().addCooldown(Items.SHIELD.getDefaultInstance(), 10);
+            player.getCooldowns().addCooldown(Items.BOW.getDefaultInstance(), 10);
         }
 
         CustomData.setData(player, "lastExhaustion", (int)(lastExhaustion*1000));

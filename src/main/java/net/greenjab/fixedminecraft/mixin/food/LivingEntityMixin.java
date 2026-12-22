@@ -28,8 +28,7 @@ public abstract class LivingEntityMixin
     private void eatCancelling(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
         if (!level.getGameRules().get(GameRuleRegistry.EAT_HIT_CANCELLING)) return;
         if (this.isUsingItem() && this.getItemInHand(this.getUsedItemHand()).getComponents().has(DataComponents.FOOD)) {
-            LivingEntity LE = (LivingEntity)(Object)this;
-            if (LE.level().getDifficulty().getId()>1 && source.getEntity()!=null) this.releaseUsingItem();
+            if (source.getEntity()!=null) this.releaseUsingItem();
         }
     }
 

@@ -25,22 +25,8 @@ public abstract class GlintRenderLayer extends RenderType {
                     .withTexture("Sampler0", entity_texture)
                     .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                    .withForcedSolidModelPhase()
                     .createRenderSetup()
-    );
-
-    public static final Function<Identifier, RenderType> ENTITY_SOLID_GLINT = Util.memoize(
-             texture -> {
-                RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_SOLID_GLINT)
-                        .withTexture("Sampler0", texture)
-                        .withTexture("GlintSampler", entity_texture)
-                        .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
-                        .useLightmap()
-                        .useOverlay()
-                        .affectsCrumbling()
-                        .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-                        .createRenderSetup();
-                return RenderType.create("entity_solid_glint", state);
-            }
     );
 
     public static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL_GLINT = Util.memoize(

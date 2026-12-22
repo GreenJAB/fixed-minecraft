@@ -5,12 +5,16 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.greenjab.fixedminecraft.FixedMinecraftClient;
 import net.greenjab.fixedminecraft.hud.HotbarCycler;
+import net.greenjab.fixedminecraft.map_book.MapBookMouseActions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -22,13 +26,21 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> {
+public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMenu> extends Screen {
 
     @Shadow @Final protected T menu;
     @Shadow @Nullable protected Slot hoveredSlot;
+
+    protected AbstractContainerScreenMixin(Component title) {
+        super(title);
+    }
+
+    @Shadow
+    protected abstract void addItemSlotMouseAction(ItemSlotMouseAction itemSlotMouseAction);
 
     @Inject(method = "mouseScrolled", at = @At(value = "HEAD"), cancellable = true)
     public void addHotBarScoller(double x, double y, double scrollX, double scrollY,
@@ -92,5 +104,10 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
                 if (simpleContainer.getContainerSize()==4)
                     if (FixedMinecraftClient.usingCustomContainers()) return original - 6;
         return original;
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void mapBookScroll(CallbackInfo ci){
+        this.addItemSlotMouseAction(new MapBookMouseActions());
     }
 }

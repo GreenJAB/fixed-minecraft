@@ -3,6 +3,7 @@ package net.greenjab.fixedminecraft.mixin.food;
 import net.greenjab.fixedminecraft.FixedMinecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -49,6 +50,7 @@ public abstract class ServerPlayerMixin extends Entity
         if (!FixedMinecraft.gameRules.use_stamina) return;
         ServerPlayer SPE = (ServerPlayer) (Object)this;
         if (SPE.isBlocking()) SPE.causeFoodExhaustion(0.03f);
+        if (SPE.isUsingItem() && SPE.getUseItem().is(Items.BOW)) SPE.causeFoodExhaustion(0.03f);
     }
 
     @ModifyConstant(method = "jumpFromGround", constant = @Constant(floatValue = 0.05f))

@@ -3,7 +3,7 @@ package net.greenjab.fixedminecraft.registry.registries;
 import net.greenjab.fixedminecraft.FixedMinecraft;
 import net.greenjab.fixedminecraft.registry.ModTags;
 import net.greenjab.fixedminecraft.registry.item.PatinaItem;
-import net.greenjab.fixedminecraft.registry.item.map_book.MapBookAdditionsComponent;
+import net.greenjab.fixedminecraft.registry.item.map_book.MapBookContents;
 import net.greenjab.fixedminecraft.registry.item.map_book.MapBookItem;
 import net.greenjab.fixedminecraft.registry.item.EchoFruitItem;
 import net.greenjab.fixedminecraft.registry.item.NewTotemItem;
@@ -65,10 +65,9 @@ public class ItemRegistry {
             "dragon_firework_rocket", FireworkRocketItem::new, new Item.Properties().useCooldown(1.0F)
                     .component(DataComponents.FIREWORKS, new Fireworks(1, List.of()))
     );
+
+    public static final DataComponentType<MapBookContents> MAP_BOOK_ID = registerComponent("map_book_id", (builder) -> builder.persistent(MapBookContents.CODEC).networkSynchronized(MapBookContents.STREAM_CODEC).cacheEncoding());
     public static final Item MAP_BOOK = register("map_book", MapBookItem::new, new Item.Properties().stacksTo(16));
-    public static final DataComponentType<MapBookAdditionsComponent> MAP_BOOK_ADDITIONS = registerComponent("map_book_additions", (builder) -> builder.persistent(MapBookAdditionsComponent.CODEC)
-            .networkSynchronized(MapBookAdditionsComponent.PACKET_CODEC)
-            .cacheEncoding());
 
     public static final Item CHAINMAIL_HORSE_ARMOR = register(
             "chainmail_horse_armor", new Item.Properties().horseArmor(ArmorMaterials.CHAINMAIL));

@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.greenjab.fixedminecraft.hud.HotbarCycler;
-import net.greenjab.fixedminecraft.map_book.MapBookFilledProperty;
 import net.greenjab.fixedminecraft.models.CustomModelLayers;
 import net.greenjab.fixedminecraft.registries.CustomEntityModelLayerRegistry;
 import net.greenjab.fixedminecraft.registries.EntityRendererRegistry;
@@ -18,7 +17,6 @@ import net.greenjab.fixedminecraft.render.ChiseledBookRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.network.chat.Component;
 
 public class FixedMinecraftClient implements ClientModInitializer {
@@ -46,7 +44,6 @@ public class FixedMinecraftClient implements ClientModInitializer {
         ChiseledBookRenderer CBR = new ChiseledBookRenderer();
         HudElementRegistry.addLast(FixedMinecraft.id("chiseled_book"), CBR);
 
-        ConditionalItemModelProperties.ID_MAPPER.put(FixedMinecraft.id("map_book/filled"), MapBookFilledProperty.CODEC);
         CustomModelLayers.onRegisterLayers();
         EntityRendererRegistry.registerEntityRenderer();
         CustomEntityModelLayerRegistry.registerEntityModelLayer();

@@ -1,5 +1,6 @@
 package net.greenjab.fixedminecraft.registry.item.map_book;
 
+import net.greenjab.fixedminecraft.FixedMinecraft;
 import net.greenjab.fixedminecraft.registry.registries.ItemRegistry;
 import net.greenjab.fixedminecraft.network.MapBookOpenPayload;
 import net.greenjab.fixedminecraft.network.MapBookSyncPayload;
@@ -17,8 +18,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,7 +41,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class MapBookItem extends Item {
@@ -71,8 +76,9 @@ public class MapBookItem extends Item {
             ItemStack otherHand = hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem();
 
             boolean openMap = true;
-            if (getNearestMap(item, world, player.position())==null) {
-                if (addNewMapAtPos(item, (ServerLevel)world, player.position(),0)) {
+            MapBookState state = getOrCreateMapBookState(item, FixedMinecraft.SERVER);
+            if (state.mapIDs.isEmpty()) {
+                if (addNewMapAtPos(item, (ServerLevel)world, player.position())) {
                     if (otherHand.is(Items.MAP) && !player.hasInfiniteMaterials()) otherHand.shrink(1);
                     player.level().playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0f, 1.0f);
                     openMap = false;
@@ -84,23 +90,10 @@ public class MapBookItem extends Item {
                         player.level().playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0f, 1.0f);
                         openMap = false;
                     }
-                } else if (otherHand.is(Items.SHEARS)) {
-                    if (removeMapAtPos(item, (ServerLevel)world, player.position(), player)) {
-                        otherHand.hurtAndBreak(1, player, hand);
-                        player.level().playSound(null, player, SoundEvents.SHEEP_SHEAR, player.getSoundSource(), 1.0f, 1.0f);
-                        openMap = false;
-                    }
-                } else if (otherHand.is(Items.MAP)) {
-                    if (addNewMapAtPos(item, (ServerLevel)world, player.position(),0)) {
-                        if (otherHand.is(Items.MAP) && !player.hasInfiniteMaterials()) otherHand.shrink(1);
-                        player.level().playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0f, 1.0f);
-                        openMap = false;
-                    }
                 } else {
                     ItemStack hasEmtpyMap = getEmptyMap(user);
                     if (hasEmtpyMap.is(Items.MAP)) {
-                        boolean hotbar = isHotbar(user, hasEmtpyMap);
-                        if (addNewMapAtPos(item, (ServerLevel)world, player.position(), hotbar?2:4)) {
+                        if (addNewMapAtPos(item, (ServerLevel)world, player.position())) {
                             if (!player.hasInfiniteMaterials()) hasEmtpyMap.shrink(1);
                             player.level().playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0f, 1.0f);
                             openMap = false;
@@ -121,26 +114,23 @@ public class MapBookItem extends Item {
     }
 
     private ItemStack getEmptyMap(Player playerEntity) {
+        ItemStack other = playerEntity.getItemInHand(InteractionHand.OFF_HAND);
+        if (other.is(Items.MAP)) return other;
         for (int i = 0;i < playerEntity.getInventory().getContainerSize(); i++) {
             ItemStack item = playerEntity.getInventory().getItem(i);
             if (item.is(Items.MAP)) return item;
         }
         return ItemStack.EMPTY;
     }
-    private boolean isHotbar(Player playerEntity, ItemStack stack) {
-        for (int i = 0;i < 9; i++) {
-            ItemStack item = playerEntity.getInventory().getItem(i);
-            if (item == stack) return true;
-        }
-        return false;
-    }
 
     private void sendMapUpdates(ServerPlayer player, ItemStack item) {
-        for (MapStateData mapStateData : getMapStates(item, player.level())) {
-            mapStateData.mapState.getHoldingPlayer(player);
-            Packet<?> packet  = mapStateData.mapState.getUpdatePacket(mapStateData.id, player);
-            if (packet != null) player.connection.send(packet);
-        }
+        for (MapStateData mapStateData : getMapStates(item, player.level())) sendMapUpdate(player, mapStateData);
+    }
+
+    private void sendMapUpdate(ServerPlayer player, MapStateData mapStateData) {
+        mapStateData.mapState.getHoldingPlayer(player);
+        Packet<?> packet  = mapStateData.mapState.getUpdatePacket(mapStateData.id, player);
+        if (packet != null) player.connection.send(packet);
     }
 
     @Override
@@ -157,27 +147,43 @@ public class MapBookItem extends Item {
                 if (!MapBookStateManager.INSTANCE.currentBooks.contains(id)) MapBookStateManager.INSTANCE.currentBooks.add(id);
                 if ((slot==EquipmentSlot.MAINHAND||slot==EquipmentSlot.OFFHAND) || ((Player) entity).getOffhandItem() == stack) {
                     for (MapStateData mapStateData : getMapStates(stack, entity.level())) {
-                        mapStateData.mapState.tickCarriedBy(player, stack, null);
-                        if (!mapStateData.mapState.locked) {
-                            if (this.getDistanceToEdgeOfMap(mapStateData.mapState, entity.position()) < 128.0) {
-                                ((MapItem)Items.FILLED_MAP ).update(world, entity, mapStateData.mapState);
-                            }
+                        if (this.getDistanceToEdgeOfMap(mapStateData.mapState, entity.position()) < 128.0) {
+                            mapStateData.mapState.tickCarriedBy(player, stack, null);
+                            ((MapItem)Items.FILLED_MAP ).update(world, entity, mapStateData.mapState);
+                            this.sendMapUpdate(player, mapStateData);
                         }
                     }
-                    this.sendMapUpdates(player, stack);
+
+                }
+                if (world.getGameTime()%21==0) {
+                    if (stack.has(DataComponents.MAP_ID)) {
+                        stack.set(ItemRegistry.MAP_BOOK_ID, new MapBookContents(stack.get(DataComponents.MAP_ID).id()));
+                        stack.remove(DataComponents.MAP_ID);
+                    }
+                    if (world.getGameTime()%5==0) {
+                        for (MapStateData mapStateData : getMapStates(stack, entity.level(), true)) {
+                            mapStateData.mapState.tickCarriedBy(player, stack, null);
+                            ((MapItem)Items.FILLED_MAP ).update(world, entity, mapStateData.mapState);
+                            this.sendMapUpdate(player, mapStateData);
+                        }
+                    }
                 }
             }
         }
     }
 
     public static ArrayList<MapStateData> getMapStates(ItemStack stack, Level world) {
+        return getMapStates(stack, world, false);
+    }
+
+    public static ArrayList<MapStateData> getMapStates(ItemStack stack, Level world, boolean all) {
         ArrayList<MapStateData> list = new ArrayList<>();
         MapBookState mapBookState = getMapBookState(stack, world);
         if (mapBookState != null) {
             for (int i : mapBookState.mapIDs) {
                 MapItemSavedData mapState = world.getMapData(new MapId(i));
                 if (mapState != null) {
-                    if (world.dimension().identifier().toString().contains(mapState.dimension.identifier().toString())) {
+                    if (all || world.dimension().identifier().toString().contains(mapState.dimension.identifier().toString())) {
                         list.add(new MapStateData(new MapId(i), mapState));
                     }
                 }
@@ -229,12 +235,12 @@ public class MapBookItem extends Item {
     }
 
     private boolean hasMapBookId(ItemStack stack) {
-        return stack.has(DataComponents.MAP_ID);
+        return stack.has(ItemRegistry.MAP_BOOK_ID);
     }
 
     public static int getMapBookId(ItemStack stack) {
-        MapId mapIdComponent = stack.getOrDefault(DataComponents.MAP_ID, new MapId(-1));
-        return mapIdComponent.id();
+        MapBookContents mapIdComponent = stack.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY);
+        return mapIdComponent.id;
     }
 
     private int allocateMapBookId(MinecraftServer server) {
@@ -245,7 +251,7 @@ public class MapBookItem extends Item {
     }
 
     private void setMapBookId(ItemStack stack, int id) {
-        stack.set(DataComponents.MAP_ID, new MapId(id));
+        stack.set(ItemRegistry.MAP_BOOK_ID, new MapBookContents(id));
     }
 
     private int createMapBookState(ItemStack stack, MinecraftServer server) {
@@ -264,34 +270,18 @@ public class MapBookItem extends Item {
         }
     }
 
-    private boolean addNewMapAtPos(ItemStack item, ServerLevel world, Vec3 pos, int scale) {
+    private boolean addNewMapAtPos(ItemStack item, ServerLevel world, Vec3 pos) {
         MapBookState state = this.getOrCreateMapBookState(item, world.getServer());
         MapStateData nearestState = this.getNearestMap(item, world, pos);
-        if (nearestState != null && nearestState.mapState.scale <= scale
+        if (nearestState != null && nearestState.mapState.scale <= 0
             && !(this.getDistanceToEdgeOfMap(nearestState.mapState, pos) > 0.0)) {
             return false;
         } else {
             ItemStack newMap = MapItem.create(world,
-                    (int)Math.floor(pos.x), (int)Math.floor(pos.z), (byte)scale, true, false);
+                    (int)Math.floor(pos.x), (int)Math.floor(pos.z), (byte) 0, true, false);
             state.addMapID(newMap.get(DataComponents.MAP_ID).id());
             return true;
         }
-    }
-
-    private boolean removeMapAtPos(ItemStack item, ServerLevel world, Vec3 pos, ServerPlayer player) {
-        MapBookState state = this.getOrCreateMapBookState(item, world.getServer());
-        if (state.mapIDs.isEmpty()) return false;
-        if (getMapStates(item, world).size()<2) return false;
-        MapStateData nearestState = this.getNearestMap(item, world, pos);
-        if (nearestState == null) return false;
-        if (this.getDistanceToEdgeOfMap(nearestState.mapState, pos) > 0.0) return false;
-        if (state.removeMapID(nearestState.id.id())) {
-            ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-            itemStack.set(DataComponents.MAP_ID, nearestState.id);
-            ItemEntity drop = player.createItemStackToDrop(itemStack, false, true);
-            if (drop != null) player.level().addFreshEntity(drop);
-        }
-        return true;
     }
 
     private boolean addNewMapID(ItemStack item, ItemStack filledmap, ServerLevel world) {
@@ -309,63 +299,23 @@ public class MapBookItem extends Item {
 
     @Override
     public @NonNull Component getName(@NonNull ItemStack stack) {
-        if (!this.hasMapBookId(stack)) {
-            if (stack.has(ItemRegistry.MAP_BOOK_ADDITIONS)) return Component.translatable("item.fixedminecraft.map_book_new");
-            else return Component.translatable("item.fixedminecraft.map_book_empty");
-        } else return super.getName(stack);
+        if (this.hasMapBookId(stack)) return super.getName(stack);
+        return Component.translatable("item.fixedminecraft.map_book_empty");
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.@NonNull TooltipContext context, @NonNull TooltipDisplay displayComponent, @NonNull Consumer<Component> textConsumer, @NonNull TooltipFlag type) {
-        int mapsCount = stack.getOrDefault(ItemRegistry.MAP_BOOK_ADDITIONS, MapBookAdditionsComponent.DEFAULT).additions().size();
+    public void appendHoverText(@NonNull ItemStack stack, Item.@NonNull TooltipContext context, @NonNull TooltipDisplay displayComponent, @NonNull Consumer<Component> textConsumer, @NonNull TooltipFlag type) {
         int id = getMapBookId(stack);
         if (id != -1) {
-            // append tooltip is client-based, so its safe to get the client MapBookState
             MapBookState mapBookState = MapBookStateManager.INSTANCE.getClientMapBookState(id);
-
-            if (mapBookState != null) mapsCount += mapBookState.mapIDs.size();
-            textConsumer.accept(Component.translatable("item.fixedminecraft.map_book_id", (id + 1)).withStyle(ChatFormatting.GRAY));
+            if (mapBookState != null) textConsumer.accept(Component.translatable("item.fixedminecraft.map_book_tooltip", (id + 1), mapBookState.mapIDs.size()).withStyle(ChatFormatting.GRAY));
         }
-        if (mapsCount > 0) textConsumer.accept(Component.translatable("item.fixedminecraft.map_book_maps", mapsCount).withStyle(ChatFormatting.GRAY));
-    }
-
-    private void applyAdditions(ItemStack stack, ServerLevel world) {
-        MapBookAdditionsComponent additionsComponent = stack.getOrDefault(ItemRegistry.MAP_BOOK_ADDITIONS, MapBookAdditionsComponent.DEFAULT) ;
-        stack.remove(ItemRegistry.MAP_BOOK_ADDITIONS);
-
-        List<Integer> additions = additionsComponent.additions();
-        if (!additions.isEmpty()) {
-            MapBookState state = this.getOrCreateMapBookState(stack, world.getServer());
-
-            for (int id : additions) {
-                if (id != -1) {
-                    MapItemSavedData newState = world.getMapData(new MapId(id));
-
-                    state.mapIDs.removeIf( existingID -> {
-                        MapItemSavedData existingState = world.getMapData(new MapId(existingID));
-                        if (existingState == null) return true;
-                        assert newState != null;
-                        return (mapsAreSameLocation(newState, existingState));
-                    });
-                    state.addMapID(id);
-                }
-            }
-        }
-    }
-
-    private static boolean mapsAreSameLocation(MapItemSavedData mapA, MapItemSavedData mapB) {
-        return mapA.scale == mapB.scale && mapA.centerX == mapB.centerX && mapA.centerZ == mapB.centerZ;
     }
 
     @Override
     public void onCraftedBy(@NonNull ItemStack stack, @NonNull Player player) {
         super.onCraftedBy(stack, player);
         if (player instanceof ServerPlayer serverPlayerEntity) mapBookSync(serverPlayerEntity, stack);
-    }
-
-    @Override
-    public void onCraftedPostProcess(@NonNull ItemStack stack, Level world) {
-        if (!world.isClientSide()) applyAdditions(stack, (ServerLevel)world);
     }
 
     private void mapBookOpen(ServerPlayer player, ItemStack itemStack) {
@@ -375,5 +325,105 @@ public class MapBookItem extends Item {
     private void mapBookSync(ServerPlayer player, ItemStack itemStack) {
         MapBookSyncPayload payload = MapBookSyncPayload.of(player, itemStack);
         if (payload != null) ServerPlayNetworking.send(player, payload);
+    }
+
+    @Override
+    public boolean overrideStackedOnOther(final ItemStack self, final @NonNull Slot slot, final @NonNull ClickAction clickAction, final @NonNull Player player) {
+        MapBookContents initialContents = self.get(ItemRegistry.MAP_BOOK_ID);
+        if (initialContents == null) return false;
+
+        ItemStack other = slot.getItem();
+        if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
+            if (other.has(DataComponents.MAP_ID)) {
+                if (initialContents.tryTransfer(slot, player)) {
+                    playInsertSound(player);
+                    this.broadcastChangesOnContainerMenu(player);
+                }
+                playInsertFailSound(player);
+                return true;
+            }
+        }
+        return false;
+    }
+    @Override
+    public boolean overrideOtherStackedOnMe(
+            final @NonNull ItemStack self, final @NonNull ItemStack other, final @NonNull Slot slot, final @NonNull ClickAction clickAction, final @NonNull Player player, final @NonNull SlotAccess carriedItem
+    ) {
+        if (clickAction == ClickAction.PRIMARY && other.isEmpty()) {
+            toggleSelectedItem(self, -1);
+            return false;
+        }
+
+        MapBookContents initialContents = self.get(ItemRegistry.MAP_BOOK_ID);
+        if (initialContents == null) return false;
+
+        if (clickAction == ClickAction.PRIMARY && !other.isEmpty()) {
+            if (other.has(DataComponents.MAP_ID)) {
+                if (slot.allowModification(player) && initialContents.tryInsert(other, player)) {
+                    playInsertSound(player);
+                    this.broadcastChangesOnContainerMenu(player);
+                } else playInsertFailSound(player);
+                return true;
+            }
+            return false;
+        } else if (clickAction == ClickAction.SECONDARY && other.isEmpty()) {
+            if (player.level().isClientSide()) {
+                MapBookState state = MapBookStateManager.INSTANCE.getClientMapBookState(initialContents.id);
+                if (slot.allowModification(player) && state != null && state.mapIDs.size()>1) {
+                    ItemStack removed = initialContents.removeOne(player.level());
+                    if (removed != null) {
+                        playRemoveOneSound(player);
+                        carriedItem.set(removed);
+                    }
+                }
+                this.broadcastChangesOnContainerMenu(player);
+            }
+            return true;
+        } else {
+            if (other.has(DataComponents.MAP_ID)) return true;
+            toggleSelectedItem(self, -1);
+            return false;
+        }
+    }
+
+    public static void clearSelection(final ItemStack stack) {
+        MapBookContents initialContents = stack.get(ItemRegistry.MAP_BOOK_ID);
+        if (initialContents != null) initialContents.toggleSelectedItem(-1);
+        if (initialContents != null) initialContents.setSelectedID(-1);
+    }
+
+    public static void toggleSelectedItem(final ItemStack stack, final int selectedItem) {
+        MapBookContents initialContents = stack.get(ItemRegistry.MAP_BOOK_ID);
+        if (initialContents != null) initialContents.toggleSelectedItem(selectedItem);
+    }
+
+    public static int getSelectedItemIndex(final ItemStack stack) {
+        return stack.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY).getSelectedItemIndex();
+    }
+
+    public static int getNumberOfItemsToShow(final ItemStack stack) {
+        MapBookContents contents = stack.getOrDefault(ItemRegistry.MAP_BOOK_ID, MapBookContents.EMPTY);
+        return contents.getNumberOfItemsToShow();
+    }
+    private static void playInsertSound(final Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
+    }
+
+    private static void playRemoveOneSound(final Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
+    }
+    private static void playInsertFailSound(final Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0F, 1.0F);
+    }
+    private void broadcastChangesOnContainerMenu(final Player player) {
+        AbstractContainerMenu containerMenu = player.containerMenu;
+        containerMenu.slotsChanged(player.getInventory());
+    }
+    @Override
+    public @NonNull Optional<TooltipComponent> getTooltipImage(final ItemStack mapbook) {
+        TooltipDisplay display = mapbook.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return !display.shows(ItemRegistry.MAP_BOOK_ID)
+                ? Optional.empty()
+                : Optional.ofNullable(mapbook.get(ItemRegistry.MAP_BOOK_ID)).map(MapBookTooltipData::new);
     }
 }

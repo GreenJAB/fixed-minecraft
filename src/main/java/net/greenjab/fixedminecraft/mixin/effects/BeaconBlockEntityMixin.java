@@ -111,11 +111,12 @@ public abstract class BeaconBlockEntityMixin {
             double d = (levels * 20 + 10);
             int j = (9 + levels * 2) * 20;
 
-            int y = worldPosition.getY();
-            for (; y < level.getHeight(); y++) {
+            int i = 0;
+            for (int y = worldPosition.getY(); y < level.getHeight(); y++) {
                 if (level.getBlockState(new BlockPos(worldPosition.getX(), y, worldPosition.getZ())).is(Blocks.TINTED_GLASS)) break;
+                i++;
             }
-            AABB box = (new AABB(worldPosition)).expandTowards(0.0, y, 0.0).inflate(d);
+            AABB box = (new AABB(worldPosition)).expandTowards(0.0, i, 0.0).inflate(d);
 
             level.getEntitiesOfClass(Player.class, box).forEach(player -> {
                 player.addEffect(new MobEffectInstance(finalPrimaryPower, j, finalStatusLevel, true, false, true));

@@ -65,9 +65,14 @@ public abstract class EnderDragonFightMixin {
                                                   target = "Lnet/minecraft/world/level/dimension/end/EnderDragonFight;exitPortalLocation:Lnet/minecraft/core/BlockPos;", ordinal = 0, opcode = Opcodes.GETFIELD), cancellable = true)
     private void onlySpawnDragonWhenPlayersNearby(CallbackInfo ci) {
         List<ServerPlayer> list = this.level.getEntitiesOfClass(ServerPlayer.class, new AABB(-50, 0, -50, 50, 100, 50));
-        if (list.isEmpty()) {
-            ci.cancel();
+        boolean start = false;
+        for (ServerPlayer player : list){
+            if (!player.isSpectator()&&player.position().horizontalDistanceSqr()<42*42) {
+                start = true;
+                break;
+            }
         }
+        if (!start) ci.cancel();
     }
 
     @Inject(method = "updatePlayers", at = @At(value = "HEAD"))

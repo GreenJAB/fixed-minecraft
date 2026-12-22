@@ -15,10 +15,12 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 
 public class MapBookState extends SavedData {
     public ArrayList<MapBookPlayer> players = new ArrayList<>();
     public ArrayList<Integer> mapIDs = new ArrayList<>();
+    public int mapToAdd =-1;
     public MapBookPlayer marker = new MapBookPlayer();
 
     public static final Codec<MapBookState> CODEC = RecordCodecBuilder.create(
@@ -58,45 +60,46 @@ public class MapBookState extends SavedData {
     }
 
     public void sendData(MinecraftServer server, int id) {
+        if (mapToAdd!=-1) {
+            addMapID(mapToAdd);
+            mapToAdd = -1;
+        }
+        Random rn = new Random();
         for (MapBookPlayer player : players) {
             ServerPlayer SPE = server.getPlayerList().getPlayerByName(player.name);
             if (SPE != null) {
-                MapBookSyncPayload payload = new MapBookSyncPayload(id,
-                        mapIDs.stream().mapToInt(i -> i).toArray(), (ArrayList<MapBookPlayer>) players.clone(), marker);
-                ServerPlayNetworking.send(SPE, payload);
+                rn.setSeed(SPE.hashCode());
+                if (server.getTickCount()%5==rn.nextInt(5)) {
+                    MapBookSyncPayload payload = new MapBookSyncPayload(id,
+                            mapIDs.stream().mapToInt(i -> i).toArray(), (ArrayList<MapBookPlayer>) players.clone(), marker);
+                    ServerPlayNetworking.send(SPE, payload);
+                }
             }
         }
         MapBookStateManager.INSTANCE.getMapBookState(server, id).players.clear();
+    }
+
+    public void setMapToAdd(int id) {
+        mapToAdd = id;
     }
 
     public void addMapID(int id) {
         mapIDs.add(id);
         this.setDirty();
     }
-    boolean removeMapID(int id) {
-        boolean hasRemoved = false;
+    public void removeMapID(int id) {
         ArrayList<Integer> temp = new ArrayList<>();
-        for (int i : mapIDs) {
-            if (i==id) hasRemoved = true;
-            else temp.add(i);
-        }
+        for (int i : mapIDs) if (i!=id) temp.add(i);
         mapIDs.clear();
         mapIDs.addAll(temp);
-
         this.setDirty();
-        return hasRemoved;
     }
 
     void update() {
         ArrayList<Integer> temp = new ArrayList<>();
-        for (int i : mapIDs) {
-            if (!temp.contains(i)) {
-                temp.add(i);
-            }
-        }
+        for (int i : mapIDs) if (i>-1 && !temp.contains(i)) temp.add(i);
         mapIDs.clear();
         mapIDs.addAll(temp);
-
         this.setDirty();
     }
 
