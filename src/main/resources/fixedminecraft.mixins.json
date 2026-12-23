@@ -116,6 +116,7 @@
         "mobs.ArmorStandMixin",
         "mobs.BeeMixin",
         "mobs.BucketItemMixin",
+		"mobs.BreakDoorGoalMixin",
         "mobs.CaveSpiderMixin",
         "mobs.CreakingHeartBlockEntityMixin",
         "mobs.CreakingHeartBlockMixin",

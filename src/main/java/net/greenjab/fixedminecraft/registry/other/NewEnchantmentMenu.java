@@ -13,6 +13,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -103,7 +104,7 @@ public class NewEnchantmentMenu extends AbstractContainerMenu {
                     for (int slot = 0; slot < 3; slot++) {
 
                         List<EnchantmentInstance> enchantments;
-                        enchantments = this.getEnchantmentList(level.registryAccess(), itemStack, slot, power);
+                        enchantments = this.getEnchantmentList(level.registryAccess(), itemStack, slot, power, bookShelfCount);
                         if (!enchantments.isEmpty()) {
 
                             ItemStack display = this.enchantSlots.getItem(0).copy();
@@ -190,7 +191,7 @@ public class NewEnchantmentMenu extends AbstractContainerMenu {
         }
     }
 
-    private List<EnchantmentInstance> getEnchantmentList(final RegistryAccess access, final ItemStack itemStack, final int slot, final int enchantmentCost) {
+    private List<EnchantmentInstance> getEnchantmentList(final RegistryAccess access, final ItemStack itemStack, final int slot, final int enchantmentCost, final int bookShelfCount) {
         this.random.setSeed(this.enchantmentSeed.get() + slot + itemStack.getItem().hashCode());
         Optional<HolderSet.Named<Enchantment>> tag = access.lookupOrThrow(Registries.ENCHANTMENT).get(EnchantmentTags.IN_ENCHANTING_TABLE);
         if (tag.isEmpty()) {
@@ -201,9 +202,10 @@ public class NewEnchantmentMenu extends AbstractContainerMenu {
 
             List<ItemStack> chosenItemStacks = new ArrayList<>();
             this.access.execute((world, tablePos) -> {
-                int bookShelfCount = FixedMinecraftEnchantmentHelper.countAccessibleBookshelves(world, tablePos);
                 this.random.setSeed(random.nextLong()+tablePos.asLong());
-                for (int i=0; i<bookShelfCount; i++) {
+                int search = 1;
+                if (world instanceof ServerLevel level) search += bookShelfCount*level.getGameRules().get(GameRuleRegistry.CSHELF_PER_SHELF_SEARCH);
+                for (int i=0; i<search; i++) {
                     int randomIndex = this.random.nextInt(EnchantingTableBlock.BOOKSHELF_OFFSETS.size());
                     if (!FixedMinecraftEnchantmentHelper.canAccessBlock(world, tablePos, EnchantingTableBlock.BOOKSHELF_OFFSETS.get(randomIndex), Blocks.CHISELED_BOOKSHELF)) continue;
 
