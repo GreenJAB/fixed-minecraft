@@ -31,6 +31,7 @@
         "EnderDragonModelMixin",
         "HudMixin",
         "LayerDefinitionsMixin",
+        "LightmapRenderStateExtractorMixin",
         "LocalPlayerMixin",
         "MinecraftMixin",
         "MouseHandlerMixin",
