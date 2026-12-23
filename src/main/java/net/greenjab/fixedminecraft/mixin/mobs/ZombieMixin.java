@@ -1,5 +1,6 @@
 package net.greenjab.fixedminecraft.mixin.mobs;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -167,5 +168,13 @@ public abstract class ZombieMixin extends Monster {
             target = "Lnet/minecraft/world/entity/monster/zombie/Zombie;handleAttributes(FLnet/minecraft/world/entity/EntitySpawnReason;)V"
     ))
     private void moveAttributes2(Zombie instance, float difficultyModifier, EntitySpawnReason spawnReason, Operation<Void> original) {
+    }
+
+    @ModifyExpressionValue(method = "finalizeSpawn", at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/util/RandomSource;nextFloat()F", ordinal = 3
+    ))
+    private float breakDoors(float original) {
+        return 0;
     }
 }

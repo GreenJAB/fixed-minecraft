@@ -115,6 +115,7 @@
         "mobs.AllayMixin",
         "mobs.ArmorStandMixin",
         "mobs.BeeMixin",
+        "mobs.BreakDoorGoalMixin",
         "mobs.CaveSpiderMixin",
         "mobs.CreakingHeartBlockEntityMixin",
         "mobs.CreakingHeartBlockMixin",

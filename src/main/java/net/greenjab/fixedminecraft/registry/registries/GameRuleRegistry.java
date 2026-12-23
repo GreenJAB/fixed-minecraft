@@ -35,6 +35,7 @@ public class GameRuleRegistry {
     public static GameRule<Boolean> TOMES_INCREASE_LEVEL;
     public static GameRule<Boolean> ONE_TO_ONE_LAPIS_COST;
     public static GameRule<Boolean> GOLD_GEAR_AUTO_REPAIRS;
+    public static GameRule<Integer> CSHELF_PER_SHELF_SEARCH;
 
     public static GameRule<Integer> TRAIN_MAX_LENGTH;
     public static GameRule<Boolean> TRAIN_CHUNK_LOADING;
@@ -97,6 +98,7 @@ public class GameRuleRegistry {
         TOMES_INCREASE_LEVEL = registerBoolean("tomes_increase_level", JABSFIXEDENCHANTING, true);
         ONE_TO_ONE_LAPIS_COST = registerBoolean("one_to_one_lapis_cost", JABSFIXEDENCHANTING, false);
         GOLD_GEAR_AUTO_REPAIRS = registerBoolean("gold_gear_auto_repairs", JABSFIXEDENCHANTING, true);
+        CSHELF_PER_SHELF_SEARCH = registerInteger("cshelf_per_shelf_search", JABSFIXEDENCHANTING, 1, 0, 10);
 
         TRAIN_MAX_LENGTH = registerInteger("train_max_length", JABSFIXEDTRANSPORT, 100, 1, 100);
         TRAIN_CHUNK_LOADING = registerBoolean("train_chunk_loading", JABSFIXEDTRANSPORT, true);
