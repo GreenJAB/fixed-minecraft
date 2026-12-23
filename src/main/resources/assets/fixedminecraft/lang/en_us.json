@@ -157,6 +157,7 @@
 
 
     "gamerule.category.fixedminecraft.aaa_jabsfixedenchanting": "Jabs Fixed Enchanting",
+    "gamerule.fixedminecraft.better_anvil_and_etable": "Better Anvil And Enchanting table",
     "gamerule.fixedminecraft.anvil_breaks": "Anvil Breaks",
     "gamerule.fixedminecraft.anvil_breaks.description": "Anvils have a 12% chance to take damage on use (does not affect falling anvils)",
     "gamerule.fixedminecraft.villagers_biome_enchanted_books": "Librarians sell Enchanted Books based on Biome",
@@ -176,6 +177,7 @@
     "gamerule.fixedminecraft.tomes_increase_level.description": "Combining 2 Sness 4 Tomes make Sharpness 5",
     "gamerule.fixedminecraft.one_to_one_lapis_cost": "One to One Lapis Cost",
     "gamerule.fixedminecraft.one_to_one_lapis_cost.description": "Let Enchanting table require the required level amount of lapis rather than cost level (1 tenth)",
+    "gamerule.fixedminecraft.cshelf_per_shelf_search": "Chiseled Bookshelf Per Bookshelf Search",
 
     "gamerule.category.fixedminecraft.aab_jabsfixedtransport": "Jabs Fixed Transport",
     "gamerule.fixedminecraft.train_max_length": "Train Max Length",
